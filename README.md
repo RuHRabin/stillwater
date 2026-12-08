@@ -100,15 +100,6 @@ python3 -m http.server 8080
 
 You can also just double-click `index.html`.
 
-## 🌐 Deploy to GitHub Pages
-
-1. Push this repository to `github.com/RuHRabin/stillwater`.
-2. Go to **Settings → Pages**.
-3. Under **Build and deployment**, choose **Deploy from a branch**, select `main` and `/ (root)`, then **Save**.
-4. After a minute your site is live at **https://ruhrabin.github.io/stillwater/**.
-
-The page already includes Open Graph and Twitter Card tags pointing at `assets/preview.jpg`, so links shared on Facebook, X, LinkedIn or Discord show a rich preview.
-
 ## 🛠️ Customize
 
 All the creative knobs live near the top of the `<script>` in `index.html`:
