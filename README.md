@@ -38,13 +38,13 @@ Your world is seeded by **your browser and the exact moment you arrive**, so no 
 
 - **Infinite procedural scenes.** Scroll endlessly through numbered landscapes; each one is rebuilt from the seed, so scrolling back returns you to exactly what you saw.
 - **14 biomes × 6 moods.** Ocean, islands, forest lake, alpine valley, snowy peaks, desert dunes, red rock canyon, pine forest, blossom/autumn grove, wildflower meadow, wheat field, lavender rows, frozen tundra and a sea of clouds, at night, dusk, dawn, day, *dream* or *mono*.
-- **Cinematic rendering.** HDR pipeline with reflective water, lit volumetric-style clouds, aerial perspective, low mist, light shafts, lens flare, bloom, ACES tone mapping, colour grading, tilt-shift focus, film grain and a letterbox.
-- **Living nature.** Instanced pines and broadleaf trees, wind-swept grass with flowers, flocks of birds, fireflies, falling petals and snow, stars, the Milky Way and auroras.
+- **Cinematic rendering.** HDR pipeline with antialiasing, planar water reflections, depth-tinted shallows and shoreline foam, soft terrain and tree shadows, lit clouds, aerial perspective, low mist, light shafts, lens flare, bloom, ACES tone mapping, colour grading, tilt-shift focus, film grain and a letterbox.
+- **Living nature.** Instanced pines and broadleaf trees built from leaf and branch cards, wind-swept grass with flowers and ears of wheat, flocks of birds, fireflies, falling petals and snow, stars, the Milky Way and auroras.
 - **A soundscape that matches the scene.** Surf and breaking waves, lapping lakes, layered mountain wind, rustling leaves, songbirds, gulls, hawks with canyon echo, owls, loons, frogs, crickets and bees. They crossfade with the visuals as you scroll.
 - **Generative music.** A warm pad plus a sparse melody whose instrument follows the time of day: kalimba at dawn, marimba by day, piano at dusk, celesta at night, an FM bell in dream scenes.
 - **Interactive particle words.** The only words on the page breathe, scatter from your pointer and play notes as you touch them.
 - **Surface-aware sound effects.** Taps sound like water drops, crunching snow, sand, rustling grass or soft cloud, depending on where you are.
-- **Smooth on phones.** An adaptive quality system watches the frame rate and scales pixel ratio, grass and tree density, bloom and light-ray samples up or down automatically.
+- **Smooth on phones.** An adaptive quality system watches the frame rate and scales pixel ratio, grass and tree density, antialiasing, reflections and light-ray samples up or down automatically. Audio uses bigger buffers and a lighter reverb on phones to avoid crackling.
 - **Accessible by design.** Keyboard navigation, focus styles, labelled controls, and `prefers-reduced-motion` support.
 - **Zero dependencies to install.** One `index.html` file; Three.js and fonts load from CDNs.
 
@@ -82,9 +82,11 @@ frame loop ──► blend scene ⌊s⌋ and ⌊s⌋+1 by scroll progress
                           play generative melody
 ```
 
-- **Terrain** is a single displaced plane whose vertex shader evaluates simplex-noise fBm. Ridged noise gives mountains, quantized heights give canyon terraces, and a valley mask keeps the camera's path clear. Trees and grass are `InstancedBufferGeometry` that call the *same* height function, so they always sit exactly on the ground while the world flows toward you.
+- **Terrain** is evaluated once per frame into a small height texture (simplex fBm, ridged mountains, canyon terraces, a valley mask that keeps the camera's path clear). The ground mesh, instanced trees, grass and a soft-shadow light map all read that *same* texture, so everything sits exactly on the ground and no vertex has to re-run the noise. The grid is denser near the camera and fitted to the view.
+- **Foliage** is culled every frame, with detailed models nearby and simple ones far away. Leaf and branch textures are painted onto a canvas at startup.
+- **Post effects** (bloom, light shafts) run on quarter-size and smaller copies of the frame.
 - **Scene blending** happens on the GPU: both scenes' heightfields are evaluated and mixed, so mountains rise out of the sea and meadows melt into dunes.
-- **Sound** is fully synthesized: filtered brown/white noise for surf, wind and leaves; FM-modulated sine phrases for birds; a convolution reverb from a generated impulse response.
+- **Sound** is fully synthesized: filtered brown/white noise for surf, wind and leaves; FM-modulated sine phrases for birds; a convolution reverb from a generated impulse response (a light feedback reverb on phones).
 
 ## 🚀 Run it locally
 
@@ -136,7 +138,7 @@ stillwater/
 ## 🧩 Tech stack
 
 - **[Three.js r128](https://threejs.org/)** with custom `ShaderMaterial`s (GLSL)
-- **WebGL 2** HDR render target (falls back to 8-bit on WebGL 1)
+- **WebGL 2** HDR render target (falls back to 8-bit and per-vertex terrain on WebGL 1)
 - **Web Audio API**: oscillators, biquad filters, convolution reverb, stereo panning, delay
 - **Canvas 2D** for the particle typography
 - **Google Fonts**: Cormorant Garamond, Italiana, Fraunces
